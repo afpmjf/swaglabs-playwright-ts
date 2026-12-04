@@ -164,5 +164,7 @@ export class InventoryPage {
       .filter({ hasText: productName })
       .first()
       .click();
+
+    await expect(this.page).toHaveURL(/inventory-item\.html/);
   }
 }

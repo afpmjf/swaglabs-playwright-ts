@@ -72,5 +72,6 @@ export class InventoryItemPage {
   async goBackToProducts() {
     logger.info('Navigating back to inventory page');
     await this.locators.backToProducts.click();
+    await expect(this.page).toHaveURL(/inventory\.html/);
   }
 }

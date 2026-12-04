@@ -1,6 +1,5 @@
 import crypto from 'crypto';
 import 'dotenv/config';
-import { logger } from './logger';
 
 /**
  * Encryption algorithm used by this module.
@@ -46,7 +45,6 @@ export function encrypt(plainText: string, secret: string): string {
 
   let encrypted = cipher.update(plainText, 'utf8');
   encrypted = Buffer.concat([encrypted, cipher.final()]);
-  logger.debug(`Encrypted: ${encrypted}`);
   return `${iv.toString('hex')}:${encrypted.toString('hex')}`;
 }
 
@@ -75,8 +73,5 @@ export function decrypt(encryptedText: string, secret: string): string {
 
   let decrypted = decipher.update(encrypted);
   decrypted = Buffer.concat([decrypted, decipher.final()]);
-  let decryptedValue = decrypted.toString('utf8')
-  logger.debug(`Encrypted: ${decryptedValue}`);
-
-  return decryptedValue
+  return decrypted.toString('utf8');
 }

@@ -1,11 +1,19 @@
 {
   "name": "swaglabs_ts_playwright",
   "version": "1.0.0",
-  "description": "",
+  "description": "Playwright + TypeScript E2E test framework for the Swag Labs demo shop",
   "main": "index.js",
-  "scripts": {},
+  "scripts": {
+    "test": "playwright test",
+    "test:chromium": "playwright test --project=chromium",
+    "test:headed": "playwright test --project=chromium --headed",
+    "report": "playwright show-report",
+    "allure": "allure generate allure-results --clean -o allure-report && allure open allure-report",
+    "typecheck": "tsc --noEmit",
+    "encrypt": "tsx scripts/encrypt.ts"
+  },
   "keywords": [],
-  "author": "",
+  "author": "AFP sp. z o.o.",
   "license": "ISC",
   "devDependencies": {
     "@playwright/test": "^1.58.2",

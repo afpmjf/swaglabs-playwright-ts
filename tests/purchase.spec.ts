@@ -8,7 +8,6 @@ const productsData = rawProducts as ProductsData;
 const products = productsData.products;
 const purchaseData = rawData as PurchaseData;
 
-// test.describe.configure({ mode: 'parallel' });
 
 test.beforeEach(async ({ inventory }) => {
   await inventory.goto();

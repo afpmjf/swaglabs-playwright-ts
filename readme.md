@@ -1,328 +1,79 @@
-# Swag Labs -- Playwright + TypeScript Automation
+# Swag Labs – E2E test automation (Playwright · TypeScript)
 
-End-to-end test automation project for **https://www.saucedemo.com**
-built with:
+[![E2E tests](https://github.com/afpmjf/swaglabs-playwright-ts/actions/workflows/tests.yml/badge.svg)](https://github.com/afpmjf/swaglabs-playwright-ts/actions/workflows/tests.yml)
+[![Playwright report](https://img.shields.io/badge/report-Playwright-2EAD33)](https://afpmjf.github.io/swaglabs-playwright-ts/)
 
--   Playwright
--   TypeScript
--   Page Object Model (POM)
--   Environment-based configuration
--   Encrypted credentials
--   Custom logger with log levels
--   Parallel test execution
--   Allure reporting
--   Jenkins CI pipeline
+Production-style Playwright framework for the [Swag Labs](https://www.saucedemo.com) demo shop:
+Page Object Model, typed test data, one-time authentication shared across tests, parallel
+cross-browser runs and a CI pipeline that publishes the report on every push.
 
-------------------------------------------------------------------------
+**Live report:** https://afpmjf.github.io/swaglabs-playwright-ts/
 
-# 📦 Tech Stack
+## What it shows
 
--   Node.js
--   Playwright
--   TypeScript
--   Allure Reporter
--   Jenkins
--   Custom Logger
+| Area | How it is done |
+|---|---|
+| Maintainable UI layer | Page Objects with separate locator classes, reusable header component |
+| Stable selectors | `data-test` attributes, web-first assertions, no hard waits |
+| Fast runs | Login once in a `setup` project, reuse `storageState`; fully parallel workers |
+| Cross-browser | Chromium and Firefox projects |
+| Data-driven tests | Typed JSON fixtures (`data/*.json` + `tests/types`) and parametrized cases |
+| Environments & secrets | `ENV=dev/tst`, credentials stored AES-256 encrypted, key from env / CI secret |
+| Debugging | Trace, video and screenshot kept on failure |
+| Reporting | Playwright HTML report (published to GitHub Pages) and Allure |
+| CI/CD | **GitHub Actions** (push, PR, weekly schedule) and a Jenkins pipeline |
 
-------------------------------------------------------------------------
+## Covered scenarios (10 tests × 2 browsers)
 
-# 🚀 Getting Started (Local Setup)
+- Purchase flow: add/remove products, verify totals, checkout, logout
+- Sorting: verify price order, buy the cheapest and the most expensive product
+- Product catalogue: every product's name, description and price on its details page
+- Negative login: locked-out user, wrong password, missing username, direct URL without session
+- Checkout validation: first name, last name and postal code are required
 
-## 1️⃣ Install Node.js
+## Quick start (2 minutes)
 
-Make sure Node.js is installed:
-
-    node -v
-    npm -v
-
-If not installed:
-
-    brew install node
-
-------------------------------------------------------------------------
-
-## 2️⃣ Install dependencies
-
-From project root:
-
-    npm install
-
-Install Playwright browsers:
-
-    npx playwright install
-
-------------------------------------------------------------------------
-
-# ⚙ Environment Configuration
-
-Create `.env` file in the project root:
-
-    ENV=dev
-    SECRET_KEY=your_secret_key_here
-    LOG_LEVEL=info
-
-### Environment variables
-
-  Variable     Description
-  ------------ -----------------------------
-  ENV          Target environment
-  SECRET_KEY   Used to decrypt credentials
-  LOG_LEVEL    Logger verbosity
-
-------------------------------------------------------------------------
-
-# 🌍 Environment Separation
-
-The project supports multiple environments.
-
-Environment configuration is stored in:
-
-    data/environments.ts
-
-Example structure:
-
-``` ts
-export const environments = {
-  dev: {
-    baseUrl: 'https://www.saucedemo.com'
-  },
-  tst: {
-    baseUrl: 'https://www.saucedemo.com'
-  }
-};
+```bash
+git clone https://github.com/afpmjf/swaglabs-playwright-ts.git
+cd swaglabs-playwright-ts
+npm ci
+npx playwright install
+cp .env.example .env     # demo key for the public Swag Labs accounts
+npm test
 ```
 
-Each environment may contain:
+| Command | What it does |
+|---|---|
+| `npm test` | all tests, all browsers |
+| `npm run test:chromium` | Chromium only |
+| `npm run test:headed` | watch the browser |
+| `npm run report` | open the HTML report |
+| `npm run allure` | build and open the Allure report |
+| `npm run typecheck` | TypeScript check |
+| `npm run encrypt -- "value"` | encrypt a credential with `SECRET_KEY` |
 
--   base URLs
--   users
--   credentials
--   feature flags
--   test data
+## Project structure
 
-Environment resolution is handled in:
-
-    config/env.ts
-
-------------------------------------------------------------------------
-
-# 📝 Logging
-
-Project includes a custom logger supporting multiple log levels.
-
-Supported levels:
-
-    debug
-    info
-    warn
-    error
-
-Example:
-
-``` ts
-logger.info('Navigating to inventory page');
-logger.debug('Returning locator: productPrices');
+```
+tests/                 specs + auth setup project + types for test data
+page-objects/          pages, locator classes and shared components
+fixtures/base-test.ts  page objects injected as Playwright fixtures, screenshot on failure
+data/                  environments (encrypted users) and JSON test data
+config/                env loading, AES-256 encryption, logger
+scripts/encrypt.ts     helper to encrypt new credentials
+.github/workflows/     CI pipeline publishing the report
+Jenkinsfile            the same pipeline for Jenkins
 ```
 
-Example output:
+## Credentials
 
-    [2026-03-04T15:10:11.412Z] [INFO] Navigating to inventory page
-    [2026-03-04T15:10:11.912Z] [DEBUG] Returning locator: productPrices
+Usernames and passwords in `data/environments.ts` are AES-256-CBC encrypted and decrypted at
+runtime with `SECRET_KEY`. The key in `.env.example` is a demo key for the public Swag Labs
+accounts; in a client project it is stored only in CI secrets (`secrets.SECRET_KEY`, a Jenkins
+credential) and never committed.
 
-------------------------------------------------------------------------
+---
 
-# 🔐 Encryption
-
-Sensitive data such as passwords are stored **in encrypted form**.
-
-Encryption algorithm:
-
-    AES-256-CBC
-
-Encryption utilities:
-
-    config/encryption.ts
-
-Example encrypted value:
-
-    8a51c9c4e7e52f0e3e0c3a2eae2c9c12:8f0b4c9c81f0f5f07c5c64c33b2e77aa
-
-## Encryption Flow
-
-1.  Password encrypted with `SECRET_KEY`
-2.  Stored in `data/environments.ts`
-3.  Decrypted at runtime using `process.env.SECRET_KEY`
-
-------------------------------------------------------------------------
-
-# ▶ Running Tests Locally
-
-Run all tests:
-
-    npx playwright test
-
-Run specific browser:
-
-    npx playwright test --project=chromium
-
-Run specific test:
-
-    npx playwright test tests/purchase.spec.ts
-
-------------------------------------------------------------------------
-
-# ⚡ Parallel Execution
-
-Playwright runs tests in parallel.
-
-Configuration:
-
-    playwright.config.ts
-
-Example:
-
-``` ts
-workers: 4
-```
-
-Benefits:
-
--   faster execution
--   scalable test suites
--   CI friendly
-
-------------------------------------------------------------------------
-
-# 📊 Reports
-
-## Playwright HTML Report
-
-    npx playwright show-report
-
-Report location:
-
-    playwright-report/
-
-------------------------------------------------------------------------
-
-## Allure Report
-
-Install:
-
-    brew install openjdk
-    brew install allure
-
-Generate report:
-
-    npx allure serve allure-results
-
-Directories:
-
-    allure-results/
-    allure-report/
-
-------------------------------------------------------------------------
-
-# 🏗 Project Structure
-
-    page-objects/
-      inventory-page/
-      cart-page/
-      checkout-pages/
-      components/
-
-    data/
-      environments.ts
-      products.ts
-
-    config/
-      env.ts
-      encryption.ts
-      logger.ts
-
-    tests/
-      setup/
-      purchase.spec.ts
-
-------------------------------------------------------------------------
-
-# 🧪 Test Architecture
-
-The project follows **Page Object Model (POM)**.
-
-Key ideas:
-
--   page objects encapsulate actions
--   locators stored separately
--   environment-based configuration
--   reusable authentication
--   structured logging
--   parallel execution
-
-------------------------------------------------------------------------
-
-# 🔑 Authentication Setup
-
-Authentication executed once in setup.
-
-Storage state saved to:
-
-    .auth/storageState.json
-
-Benefits:
-
--   faster test execution
--   avoids repeated login
-
-------------------------------------------------------------------------
-
-# 🤖 Jenkins CI
-
-Pipeline steps:
-
-1.  Install dependencies
-2.  Install Playwright browsers
-3.  Run tests
-4.  Publish Allure report
-
-Pipeline parameters:
-
-    ENV
-    LOG_LEVEL
-
-Example:
-
-    ENV=tst
-    LOG_LEVEL=info
-
-------------------------------------------------------------------------
-
-# 🧹 Ignored Files
-
-    node_modules/
-    .auth/
-    playwright-report/
-    test-results/
-    allure-results/
-    allure-report/
-    .vscode/
-
-------------------------------------------------------------------------
-
-# 📌 Quick Commands
-
-Run tests:
-
-    npx playwright test
-
-Show report:
-
-    npx playwright show-report
-
-Allure:
-
-    npx allure serve allure-results
-
-------------------------------------------------------------------------
-
-Happy testing 🚀
+Built by **AFP sp. z o.o.** – test automation for web applications and APIs
+(Playwright, TypeScript, Python, pytest, Selenium, CI/CD). Need a framework like this for your
+product? Get in touch via Upwork.

@@ -1,37 +1,29 @@
 import { SECRET_KEY, ENV } from '../config/env';
 import { decrypt } from '../config/encryption';
 
+/**
+ * Credentials are stored AES-256 encrypted and decrypted at runtime with SECRET_KEY.
+ * Values below are the public Swag Labs demo accounts encrypted with the demo key from .env.example.
+ */
+const demoUsers = {
+  standard: {
+    username: decrypt('40ac8e89822868184651ce6ff1fc53ad:5a3b4002790da52a29894e61a9d2be9e', SECRET_KEY),
+    password: decrypt('487c727490ffa5995703d0591e6386b0:00cd706359ffae00f600032c0d47e8e5', SECRET_KEY),
+  },
+  lockedOut: {
+    username: decrypt('3ac62bf3be26231f1ebb3fdd1d5d0a01:e7898e95151355d819fe084e0b9e5d02', SECRET_KEY),
+    password: decrypt('487c727490ffa5995703d0591e6386b0:00cd706359ffae00f600032c0d47e8e5', SECRET_KEY),
+  },
+};
+
 const environments = {
   dev: {
-    baseURL: 'https://www.saucedemo.com/',
-    users: {
-      standard: {
-        username: decrypt(
-          '7a3da27db24ef78066519844ed177503:e4b5e3ab919cf6bfcdf4a21e38b30e44',
-          SECRET_KEY
-        ),
-        password: decrypt(
-          'f9a51ef639fa6ba01ff3fe7b8c452bcb:1f550426bc4bade61ec174ace41313d6',
-          SECRET_KEY
-        ),
-      },
-    },
+    baseURL: process.env.BASE_URL ?? 'https://www.saucedemo.com/',
+    users: demoUsers,
   },
-
   tst: {
-    baseURL: 'https://www.saucedemo.com/',
-    users: {
-      standard: {
-        username: decrypt(
-          '7a3da27db24ef78066519844ed177503:e4b5e3ab919cf6bfcdf4a21e38b30e44',
-          SECRET_KEY
-        ),
-        password: decrypt(
-          'f9a51ef639fa6ba01ff3fe7b8c452bcb:1f550426bc4bade61ec174ace41313d6',
-          SECRET_KEY
-        ),
-      },
-    },
+    baseURL: process.env.BASE_URL ?? 'https://www.saucedemo.com/',
+    users: demoUsers,
   },
 };
 

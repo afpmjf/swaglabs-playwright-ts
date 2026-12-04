@@ -4,14 +4,15 @@ import { config } from './data/environments';
 export default defineConfig({
   testDir: './tests',
 
-  fullyParallel: false,
+  fullyParallel: true,
   forbidOnly: !!process.env.CI,
-  retries: process.env.CI ? 2 : 0,
-  workers: process.env.CI ? 1 : undefined,
+  retries: process.env.CI ? 1 : 0,
+  workers: process.env.CI ? 2 : undefined,
 
   reporter: [
-  ['list'],
-  ['allure-playwright'],
+    ['list'],
+    ['html', { open: 'never' }],
+    ['allure-playwright'],
   ],
 
   use: {
@@ -45,6 +46,15 @@ export default defineConfig({
           ],
         },
         permissions: [],
+      },
+    },
+    {
+      name: 'firefox',
+      dependencies: ['setup'],
+      testIgnore: '**/setup/auth-setup.ts',
+      use: {
+        ...devices['Desktop Firefox'],
+        storageState: '.auth/storageState.json',
       },
     },
   ],

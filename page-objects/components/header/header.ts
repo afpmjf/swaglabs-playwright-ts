@@ -1,4 +1,4 @@
-import { Page } from '@playwright/test';
+import { Page, expect } from '@playwright/test';
 import { HeaderComponentLocators } from './header-locators';
 import { logger } from '../../../config/logger';
 
@@ -31,5 +31,6 @@ export class HeaderComponent {
 
     await this.locators.menuButton.click();
     await this.locators.logoutButton.click();
+    await expect(this.page.locator('[data-test="login-button"]')).toBeVisible();
   }
 }

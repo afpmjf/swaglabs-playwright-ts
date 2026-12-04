@@ -6,7 +6,9 @@ function getEnvValue(name: string): string {
   const value = process.env[name];
 
   if (!value) {
-    throw new Error(`Environment variable "${name}" is not defined`);
+    throw new Error(
+      `Environment variable "${name}" is not defined. Copy .env.example to .env or export ${name}.`
+    );
   }
 
   return value;

@@ -26,7 +26,7 @@ export class HeaderComponentLocators {
    */
   get menuButton(): Locator {
     logger.debug('Returning locator: menuButton');
-    return this.page.locator('//button[@id="react-burger-menu-btn"]');
+    return this.page.locator('#react-burger-menu-btn');
   }
 
   /**
@@ -36,6 +36,6 @@ export class HeaderComponentLocators {
    */
   get logoutButton(): Locator {
     logger.debug('Returning locator: logoutButton');
-    return this.page.locator('[data-test="complete-header"]');
+    return this.page.locator('[data-test="logout-sidebar-link"]');
   }
 }

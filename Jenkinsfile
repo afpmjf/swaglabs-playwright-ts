@@ -33,7 +33,7 @@ pipeline {
 
         stage('Run Playwright tests') {
             steps {
-                withCredentials([string(credentialsId: 'secret-key', variable: 'SECRET_KEY')]) {
+                withCredentials([string(credentialsId: "secret-key", variable: "SECRET_KEY")]) {
 
                     sh '''
                         echo "Running on ENV=$ENV"
